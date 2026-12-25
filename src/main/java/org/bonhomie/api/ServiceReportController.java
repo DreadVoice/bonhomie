@@ -8,13 +8,20 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 /**
- * One-tap "this is wrong / this place is closed". The report downweights the
- * listing immediately rather than waiting for review, because a stale listing
- * costs someone a wasted journey.
+ * One-tap "this is wrong" or "this place is closed".
+ *
+ * <p>A closure report takes effect immediately rather than waiting for review,
+ * because a stale listing costs someone a wasted journey they may not be able
+ * to afford. Every other report kind is recorded and queued for a human.
+ *
+ * <p>{@code kind} is one of closed, wrong_hours, wrong_address, not_eligible or
+ * other.
  */
 @RestController
 @RequestMapping("/api/v1/services")
 public class ServiceReportController {
+
+    private static final String CLOSED = "closed";
 
     private final JdbcClient jdbc;
 
@@ -32,14 +39,12 @@ public class ServiceReportController {
                 .param("note", request.note())
                 .update();
 
-        // A closure report takes effect at once; everything else is queued for review.
-        if ("closed".equals(request.kind())) {
+        if (CLOSED.equals(request.kind())) {
             jdbc.sql("UPDATE service SET verification_status = 'REPORTED_CLOSED' WHERE id = :id")
                     .param("id", serviceId)
                     .update();
         }
     }
 
-    /** kind: closed | wrong_hours | wrong_address | not_eligible | other */
     public record ReportRequest(@NotBlank String kind, String note) {}
 }

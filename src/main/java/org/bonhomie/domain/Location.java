@@ -68,6 +68,12 @@ public class Location {
     @Column(nullable = false, updatable = false) private Instant createdAt = Instant.now();
     @Column(nullable = false) private Instant updatedAt = Instant.now();
 
+    @Column(name = "source_system")
+    private String sourceSystem;
+
+    @Column(name = "external_id")
+    private String externalId;
+
     protected Location() {}
 
     public Location(Organization organization, String jurisdiction) {
@@ -118,4 +124,9 @@ public class Location {
     public void setJurisdiction(String j) { this.jurisdiction = j; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
+
+    public String getSourceSystem() { return sourceSystem; }
+    public void setSourceSystem(String sourceSystem) { this.sourceSystem = sourceSystem; }
+    public String getExternalId() { return externalId; }
+    public void setExternalId(String externalId) { this.externalId = externalId; }
 }

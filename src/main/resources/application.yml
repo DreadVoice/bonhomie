@@ -57,6 +57,19 @@ bonhomie:
   # Any rendered claim must carry a source excerpt. Enforced in code, not in the prompt.
   require-citations: true
 
+  ingest:
+    # Buckinghamshire Council's family information service, a live Open Referral
+    # UK feed. One council is one configured feed; source-system namespaces its
+    # record ids and jurisdiction is the ISO 3166-2 code every record is stamped
+    # with. max-pages keeps a demo ingest bounded and polite to a public API.
+    oruk:
+      base-url: https://api.familyinfo.buckinghamshire.gov.uk/api/v1
+      source-system: oruk-buckinghamshire
+      jurisdiction: GB-BKM
+      per-page: 50
+      max-pages: 4
+      pause-millis: 500
+
 management:
   endpoints:
     web:

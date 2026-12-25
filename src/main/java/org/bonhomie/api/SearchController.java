@@ -8,6 +8,16 @@ import org.bonhomie.search.TriageService;
 import org.bonhomie.search.TriagedResults;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * Structured search over the service index.
+ *
+ * <p>The natural-language entry point sits in front of this endpoint rather
+ * than replacing it: free text or a voice note in any language is routed
+ * through the triage model to produce a {@link ServiceSearchQuery}, which this
+ * endpoint then answers deterministically. Keeping the two separate means the
+ * index stays queryable by partners and by the open API even when no model is
+ * in the loop.
+ */
 @RestController
 @RequestMapping("/api/v1")
 public class SearchController {
@@ -20,11 +30,6 @@ public class SearchController {
         this.properties = properties;
     }
 
-    /**
-     * Structured search. The natural-language entry point (free text or voice in
-     * any language, routed through the triage model to produce this query) sits
-     * in front of this endpoint rather than replacing it.
-     */
     @PostMapping("/search")
     public TriagedResults search(@RequestBody SearchRequest request) {
         ServiceSearchQuery query = new ServiceSearchQuery(

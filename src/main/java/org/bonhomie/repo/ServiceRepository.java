@@ -2,6 +2,7 @@ package org.bonhomie.repo;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.bonhomie.domain.ServiceRecord;
 import org.bonhomie.domain.VerificationStatus;
@@ -30,4 +31,6 @@ public interface ServiceRepository extends JpaRepository<ServiceRecord, UUID> {
            order by s.lastVerifiedAt asc nulls first
            """)
     List<ServiceRecord> findDueForReverification(@Param("cutoff") Instant cutoff);
+
+    Optional<ServiceRecord> findBySourceSystemAndExternalId(String sourceSystem, String externalId);
 }

@@ -61,7 +61,6 @@ public class Organization {
 
     private BigDecimal confidence;
 
-    /** ISO 3166-1/3166-2. Drives hard filtering so results can never cross jurisdictions. */
     @Column(nullable = false)
     private String jurisdiction;
 
@@ -70,6 +69,12 @@ public class Organization {
 
     @Column(nullable = false)
     private Instant updatedAt = Instant.now();
+
+    @Column(name = "source_system")
+    private String sourceSystem;
+
+    @Column(name = "external_id")
+    private String externalId;
 
     protected Organization() {}
 
@@ -111,4 +116,9 @@ public class Organization {
     public void setJurisdiction(String jurisdiction) { this.jurisdiction = jurisdiction; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
+
+    public String getSourceSystem() { return sourceSystem; }
+    public void setSourceSystem(String sourceSystem) { this.sourceSystem = sourceSystem; }
+    public String getExternalId() { return externalId; }
+    public void setExternalId(String externalId) { this.externalId = externalId; }
 }

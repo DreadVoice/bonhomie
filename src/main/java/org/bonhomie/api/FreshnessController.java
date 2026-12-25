@@ -1,5 +1,6 @@
 package org.bonhomie.api;
 
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -8,8 +9,15 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * The freshness dashboard: the moat made visible. A continuously re-verified
- * index is the defensible asset, so its state is public rather than hidden.
+ * The freshness dashboard: the moat made visible.
+ *
+ * <p>Features are copyable; a continuously re-verified index is not. Its state
+ * is published rather than hidden, so anyone can see how much of the index is
+ * human-verified, how much was never checked, and how much is overdue.
+ *
+ * <p>Timestamps are read with {@code getTimestamp} rather than
+ * {@code getObject(String, Instant.class)}, which the PostgreSQL driver does
+ * not support for {@code timestamptz}.
  */
 @RestController
 @RequestMapping("/api/v1/freshness")
@@ -40,9 +48,13 @@ public class FreshnessController {
                         rs.getLong("service_count"),
                         rs.getLong("never_verified"),
                         rs.getLong("overdue"),
-                        rs.getObject("oldest_verification", Instant.class),
-                        rs.getObject("newest_verification", Instant.class)))
+                        toInstant(rs.getTimestamp("oldest_verification")),
+                        toInstant(rs.getTimestamp("newest_verification"))))
                 .list();
+    }
+
+    private static Instant toInstant(Timestamp timestamp) {
+        return timestamp == null ? null : timestamp.toInstant();
     }
 
     public record FreshnessRow(

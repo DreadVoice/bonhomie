@@ -89,6 +89,12 @@ public class ServiceRecord {
     @Column(nullable = false, updatable = false) private Instant createdAt = Instant.now();
     @Column(nullable = false) private Instant updatedAt = Instant.now();
 
+    @Column(name = "source_system")
+    private String sourceSystem;
+
+    @Column(name = "external_id")
+    private String externalId;
+
     @OneToMany(mappedBy = "service", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<EligibilityRule> eligibilityRules = new ArrayList<>();
 
@@ -156,4 +162,9 @@ public class ServiceRecord {
     public Instant getUpdatedAt() { return updatedAt; }
     public List<EligibilityRule> getEligibilityRules() { return eligibilityRules; }
     public List<RequiredDocument> getRequiredDocuments() { return requiredDocuments; }
+
+    public String getSourceSystem() { return sourceSystem; }
+    public void setSourceSystem(String sourceSystem) { this.sourceSystem = sourceSystem; }
+    public String getExternalId() { return externalId; }
+    public void setExternalId(String externalId) { this.externalId = externalId; }
 }
