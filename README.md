@@ -49,10 +49,11 @@ Verified working on Spring Boot 4.2.1 / PostgreSQL 17.12 / PostGIS 3.7.1 /
 pgvector 1.0.0: all three migrations apply, Hibernate validates every entity
 mapping against the Flyway schema, and all four endpoints answer.
 
-Pull real data in from a live Open Referral UK council feed:
+Pull real data in from a live Open Referral UK council feed. Ingestion is an
+administrative route, so it needs the key from `.env`:
 
 ```bash
-curl -s -X POST 'localhost:8080/api/v1/admin/ingest/oruk?pages=4'
+curl -s -X POST 'localhost:8080/api/v1/admin/ingest/oruk?pages=4' -H "X-API-Key: $BONHOMIE_ADMIN_API_KEY"
 ```
 
 ```bash
@@ -82,6 +83,36 @@ src/main/resources/db/migration/
   V3__demo_seed.sql                 PLACEHOLDER data - replace before any demo
   V4__external_ids.sql              (source_system, external_id) for idempotent ingestion
 ```
+
+## Who can call what
+
+Only `/api/v1/admin/**` is protected, by a shared API key in an `X-API-Key`
+header. Everything a person in need would touch is deliberately open.
+
+| Route | Access | Why |
+| --- | --- | --- |
+| `POST /api/v1/search` | open | Someone with nowhere to sleep tonight cannot be asked to hold an account |
+| `GET /api/v1/emergency` | open | Crisis escalation must never be gated |
+| `POST /api/v1/services/{id}/reports` | open | A stale listing costs a wasted journey; reporting one is never gated |
+| `GET /api/v1/freshness` | open | The point of the dashboard is that anyone can audit the index |
+| `GET /actuator/health` | open | Liveness only; every other actuator route is denied |
+| `POST /api/v1/admin/**` | API key | Writes to the index |
+| anything else | denied | Unlisted routes fail closed |
+
+Generate a key with `openssl rand -base64 32` and set `BONHOMIE_ADMIN_API_KEY`.
+There is no default and no fallback: with the variable unset, every
+administrative route returns 401 and the app says so once at startup. A
+deployment that forgets the key loses ingestion rather than exposing it.
+
+The key is compared in constant time, is never logged or echoed, and is refused
+outright if supplied as a query parameter, since proxies, browser history and
+access logs all record those in plain text.
+
+This is a shared key, not a user system. The only administrative action is
+triggering ingestion from public open-data feeds, so accounts and passwords
+would add a credential store to protect without protecting anything more. Real
+user accounts only become worth building when caseworkers need per-person
+audit trails.
 
 ## The four invariants
 
@@ -136,6 +167,13 @@ repo. They are recorded because they will recur on a fresh machine.
 4. **Windows JVMs report `Asia/Calcutta`**, a legacy alias PostgreSQL 17
    rejects in the connection startup packet. `main` sets the default zone to
    UTC before any connection is opened.
+
+Two more from adding authentication, also already handled. A filter annotated
+`@Component` is auto-registered with the servlet container on top of its place
+in the security chain, so it runs twice; `SecurityConfig` constructs it
+instead. And `sendError` dispatches to `/error`, which re-enters the security
+chain, so a denied `/error` turns every deliberate status into a 401: the
+route is permitted and rejections write their status directly.
 
 Two smaller ones, already fixed: every nullable or boolean SQL parameter needs
 an explicit `CAST`, or PostgreSQL fails the statement with "could not determine

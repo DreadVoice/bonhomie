@@ -48,6 +48,14 @@ spring:
         dimensions: ${EMBEDDING_DIMENSIONS:1536}
 
 bonhomie:
+  security:
+    # Supplied by the environment, with no default. An absent key disables the
+    # administrative endpoints entirely rather than opening them, so a
+    # misconfigured deployment fails closed.
+    admin:
+      api-key: ${BONHOMIE_ADMIN_API_KEY:}
+      header: X-API-Key
+
   models:
     triage: claude-haiku-5-5
     reasoner: claude-opus-5

@@ -5,6 +5,7 @@ import java.util.TimeZone;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.bonhomie.ingest.oruk.OrukProperties;
+import org.bonhomie.security.AdminSecurityProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 
 /**
@@ -21,7 +22,8 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
  * packet, which PostgreSQL 17 rejects outright.
  */
 @SpringBootApplication
-@EnableConfigurationProperties({BonhomieProperties.class, OrukProperties.class})
+@EnableConfigurationProperties({BonhomieProperties.class, OrukProperties.class,
+        AdminSecurityProperties.class})
 public class BonhomieApplication {
 
     public static void main(String[] args) {
