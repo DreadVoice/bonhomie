@@ -1,0 +1,23 @@
+services:
+  db:
+    build: ./docker/postgres
+    container_name: bonhomie-db
+    environment:
+      POSTGRES_DB: bonhomie
+      POSTGRES_USER: bonhomie
+      POSTGRES_PASSWORD: bonhomie
+    ports:
+      # 55432 on the host: a native PostgreSQL service commonly already owns
+      # 5432, and it wins for localhost, so the app would silently authenticate
+      # against the wrong database.
+      - "55432:5432"
+    volumes:
+      - bonhomie-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bonhomie -d bonhomie"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  bonhomie-pgdata:
